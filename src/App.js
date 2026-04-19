@@ -1,23 +1,41 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import Search from "./components/Search";
+import WeatherCard from "./components/WeatherCard";
 
 function App() {
+  const [weather, setWeather] = useState(null);
+  const [favorites, setFavorites] = useState([]);
+
+  const getWeather = async (city) => {
+    const API_KEY = "f843b8b6e72d1d7b0991f6ebf7a95ef1";
+
+    const res = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`
+    );
+
+    const data = await res.json();
+    setWeather(data);
+  };
+
+  const addFavorite = () => {
+    if (weather) {
+      setFavorites([...favorites, weather.name]);
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <h1>Weather App</h1>
+      <Search onSearch={getWeather} />
+      <WeatherCard weather={weather} />
+
+      <button onClick={addFavorite}>Add to favorites</button>
+
+      <ul>
+        {favorites.map((city, i) => (
+          <li key={i}>{city}</li>
+        ))}
+      </ul>
     </div>
   );
 }
